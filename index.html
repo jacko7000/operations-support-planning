@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations support planning</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="om">
+  <p class="om-kicker">Mining operations · support system planning · sample data, Jan 2027 – Dec 2029</p>
+  <h1 class="om-title">Operations support planning</h1>
+  <p class="om-lede" id="lede">Across all three operations, workforce demand peaks at <b data-draw="lede" data-k="wfs_peak" data-source="headline" data-field="wfs_peak" data-row="0">—</b> FTE in <b data-draw="lede" data-k="wfs_peak_month" data-source="headline" data-field="wfs_peak_month" data-row="0">—</b>, with <b data-draw="lede" data-k="top_program" data-source="headline" data-field="top_program" data-row="0">—</b> carrying the largest share that month. <b data-draw="lede" data-k="volatile_system" data-source="headline" data-field="volatile_system" data-row="0">—</b> is the most volatile support system, swinging <b data-draw="lede" data-k="volatile_swing" data-source="headline" data-field="volatile_swing" data-row="0">—</b>× between its quietest and busiest month.</p>
+
+  <nav class="om-tabs" role="tablist" aria-label="Views">
+    <button type="button" class="om-tab is-on" data-tab="map" role="tab" aria-selected="true">Operating model</button>
+    <button type="button" class="om-tab" data-tab="systems" role="tab" aria-selected="false">Support systems</button>
+    <button type="button" class="om-tab" data-tab="operations" role="tab" aria-selected="false">Operations</button>
+  </nav>
+
+  <div class="om-filter" id="programFilterBar">
+    <span class="om-filter-label">Show operations</span>
+    <div class="om-chips" data-draw="programFilter" data-source="programs"></div>
+  </div>
+
+  <section class="om-section" id="map">
+    <h2>What the support system provides across the value chain</h2>
+    <p class="om-sub">Columns are the operational value chain; rows are the support systems that serve every stage of it. Each cell names the service, traces its monthly demand for the selected operations and gives its peak. Darker cells carry more of that support system’s total. Select a cell to open that support system.</p>
+    <div class="om-card" id="matrixCard" data-embeddable>
+      <div class="om-scroll"><div class="om-matrix dash-skeleton" data-draw="matrix" data-source="cell_stats demand services stages systems"></div></div>
+    </div>
+
+    <h2>When each operation draws on it</h2>
+    <p class="om-sub">Each strip is one value-chain stage of one operation, month by month. Shading shows how much that stage is calling on all support systems combined (in cost terms, relative to the busiest month for that stage across all operations). Diamonds are milestones; point at either for detail.</p>
+    <div class="om-card" id="timelineCard" data-embeddable>
+      <div class="om-tl dash-skeleton" data-draw="timeline" data-source="demand milestones programs stages"></div>
+    </div>
+  </section>
+
+  <section class="om-section" id="systems" hidden>
+    <div class="om-controls">
+      <div class="om-chips" data-draw="systemPicker" data-source="systems" aria-label="Support system"></div>
+      <label>Break down by
+        <select class="dash-select" id="groupBy">
+          <option value="program">Operation</option>
+          <option value="stage">Value-chain stage</option>
+          <option value="resource">Resource</option>
+        </select>
+      </label>
+    </div>
+    <h2 data-draw="sysTitle" data-source="systems">—</h2>
+    <p class="om-sub" data-draw="sysDesc" data-source="systems">—</p>
+
+    <div class="om-kpis" id="sysKpis">
+      <div class="om-kpi" id="kpiPeak" data-embeddable>
+        <div class="om-kpi-l">Peak month</div>
+        <div class="om-kpi-v" data-draw="kpi" data-k="peak">—</div>
+        <div class="om-kpi-s" data-draw="kpi" data-k="peak_month">—</div>
+      </div>
+      <div class="om-kpi" id="kpiAvg" data-embeddable>
+        <div class="om-kpi-l">Average month</div>
+        <div class="om-kpi-v" data-draw="kpi" data-k="avg">—</div>
+        <div class="om-kpi-s">Jan 2027 – Dec 2029</div>
+      </div>
+      <div class="om-kpi" id="kpiLow" data-embeddable>
+        <div class="om-kpi-l">Quietest month</div>
+        <div class="om-kpi-v" data-draw="kpi" data-k="low">—</div>
+        <div class="om-kpi-s" data-draw="kpi" data-k="low_month">—</div>
+      </div>
+      <div class="om-kpi" id="kpiSwing" data-embeddable>
+        <div class="om-kpi-l">Swing</div>
+        <div class="om-kpi-v" data-draw="kpi" data-k="swing">—</div>
+        <div class="om-kpi-s">Peak month ÷ quietest month</div>
+      </div>
+    </div>
+
+    <div class="om-card" id="sysChartCard" data-embeddable>
+      <h3>Demand over time</h3>
+      <div class="om-chart dash-skeleton" data-draw="sysChart" data-source="demand milestones programs stages systems"></div>
+    </div>
+
+    <div class="om-grid2">
+      <div class="om-card" id="needsCard" data-embeddable>
+        <h3>What it must provide to each operation</h3>
+        <div class="om-tablewrap">
+          <table class="om-table" data-source="program_needs" data-row-key="key">
+            <thead><tr>
+              <th data-field="program_name">Operation</th>
+              <th class="n" data-field="peak">Peak</th>
+              <th data-field="peak_month">When</th>
+              <th class="n" data-field="avg">Average</th>
+              <th class="n" data-field="low">Quietest</th>
+              <th data-field="top_stage">Main stage</th>
+            </tr></thead>
+            <tbody data-draw="needsBody"></tbody>
+          </table>
+        </div>
+        <p class="om-note">Figures in <span data-draw="unitNote" data-source="systems">—</span>, per month.</p>
+      </div>
+      <div class="om-card" id="mixCard" data-embeddable>
+        <h3>Where in the value chain the work sits</h3>
+        <div class="om-mix" data-draw="stageMix" data-source="stage_mix"></div>
+        <p class="om-note">Average per month, and share of this support system’s total.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="om-section" id="operations" hidden>
+    <div class="om-controls">
+      <div class="om-chips" data-draw="opPicker" data-source="programs" aria-label="Operation"></div>
+    </div>
+    <div class="om-grid2">
+      <div class="om-card om-profile" id="opProfileCard" data-draw="opProfile" data-source="programs milestones">—</div>
+      <div class="om-card" id="opTimelineCard" data-embeddable>
+        <h3>Value-chain activity</h3>
+        <div class="om-tl dash-skeleton" data-draw="opTimeline" data-source="demand milestones programs stages"></div>
+      </div>
+    </div>
+    <h2>What this operation draws from each support system</h2>
+    <p class="om-sub">Monthly demand in each support system’s own unit, stacked by value-chain stage. Dashed lines are this operation’s milestones.</p>
+    <div class="om-smalls" data-draw="opSmalls" data-source="op_kpis demand systems stages milestones"></div>
+  </section>
+
+  <details class="om-notes">
+    <summary>How this model works</summary>
+    <p><b>Value chain.</b> The operational stages only, from planning through to closure; exploration and resource discovery are out of scope.</p>
+    <p><b>Support systems.</b> Capabilities that serve every stage rather than sitting in one: workforce, engineering, supply, infrastructure, fleet and equipment, and health, safety and environment. Each has its own unit: FTE for people, units for equipment, and $k per month for supply and infrastructure.</p>
+    <p><b>Operations.</b> Each mine is a program with its own life stage, timeline and milestones. Every demand line ties one operation, one value-chain stage and one support system to a resource, a month and a quantity, with an indicative monthly cost so different support systems can be compared.</p>
+    <p><b>Sample data.</b> All three mines and every figure here are made up to show how the model behaves. Replace the demand file with real plans and every view updates.</p>
+  </details>
+</div>
+<p class="om-foot">Sample data only. All mines, figures and milestones are illustrative.</p>
+</div>
+<script src="data.js"></script>
+<script src="runtime.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>window.dash._render();</script>
+</body>
+</html>
